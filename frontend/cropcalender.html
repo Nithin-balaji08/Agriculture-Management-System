@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Calendar - Agriculture Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 0 20px;
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #fd7e14, #e9690e);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .month-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .month-card h3 {
+            color: #2d5016;
+            margin-bottom: 1rem;
+            text-align: center;
+            border-bottom: 2px solid #fd7e14;
+            padding-bottom: 0.5rem;
+        }
+
+        .crop-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .crop-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .crop-name {
+            font-weight: bold;
+            color: #2d5016;
+        }
+
+        .crop-period {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .crop-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background: #4a7c3f;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .seasonal-guide {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .season-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .season-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #fd7e14;
+        }
+
+        .season-card h4 {
+            color: #2d5016;
+            margin-bottom: 1rem;
+        }
+
+        .season-card ul {
+            padding-left: 1.2rem;
+        }
+
+        .season-card li {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .add-crop-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2d5016;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-submit {
+            background: #fd7e14;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+      <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="crops.html">Crop Management</a>
+                <a href="weather.html">Weather</a>
+                <a href="market.html">Market Prices</a>
+                <a href="schemes.html">Govt Schemes</a>
+                <a href="resources.html" class="active">Resources</a>
+                <button onclick="logout()" class="btn-primary">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="calendar-header">
+            <h1>📅 Crop Calendar</h1>
+            <p>Plan your farming activities with seasonal crop calendars and planting guides</p>
+        </div>
+
+        <div class="calendar-controls">
+            <div>
+                <label for="regionSelect">Select Region:</label>
+                <select id="regionSelect" class="form-control" style="width: auto; display: inline-block; margin-left: 0.5rem;">
+                    <option value="north">Northern India</option>
+                    <option value="south">Southern India</option>
+                    <option value="east">Eastern India</option>
+                    <option value="west">Western India</option>
+                </select>
+            </div>
+            <div>
+                <button class="btn-primary" onclick="printCalendar()">Print Calendar</button>
+                <button class="btn-secondary" onclick="showAddCropForm()">Add Custom Crop</button>
+            </div>
+        </div>
+
+        <div class="calendar-grid">
+            <div class="month-card">
+                <h3>January</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Wheat</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Potato</div>
+                            <div class="crop-period">Harvest Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Mustard</div>
+                            <div class="crop-period">Flowering Stage</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="month-card">
+                <h3>February</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Sugarcane</div>
+                            <div class="crop-period">Planting Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Tomato</div>
+                            <div class="crop-period">Nursery Preparation</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="month-card">
+                <h3>March</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Rice</div>
+                            <div class="crop-period">Nursery Preparation</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Cotton</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="month-card">
+                <h3>April</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Maize</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Groundnut</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="month-card">
+                <h3>May</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Rice</div>
+                            <div class="crop-period">Transplanting</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Soybean</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="month-card">
+                <h3>June</h3>
+                <ul class="crop-list">
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Pulses</div>
+                            <div class="crop-period">Sowing Period</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                    <li class="crop-item">
+                        <div>
+                            <div class="crop-name">Vegetables</div>
+                            <div class="crop-period">Monsoon Planting</div>
+                        </div>
+                        <div class="crop-actions">
+                            <button class="btn-small btn-primary">Details</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="seasonal-guide">
+            <h2>Seasonal Farming Guide</h2>
+            <p>Follow these seasonal guidelines for optimal crop production:</p>
+            
+            <div class="season-grid">
+                <div class="season-card">
+                    <h4>Kharif Season (June-October)</h4>
+                    <ul>
+                        <li>Sow rice, maize, cotton, and pulses</li>
+                        <li>Prepare for monsoon irrigation</li>
+                        <li>Monitor for pest outbreaks</li>
+                        <li>Apply fertilizers before heavy rains</li>
+                    </ul>
+                </div>
+                
+                <div class="season-card">
+                    <h4>Rabi Season (October-March)</h4>
+                    <ul>
+                        <li>Plant wheat, barley, mustard, and peas</li>
+                        <li>Ensure proper irrigation scheduling</li>
+                        <li>Protect crops from frost</li>
+                        <li>Apply winter fertilizers</li>
+                    </ul>
+                </div>
+                
+                <div class="season-card">
+                    <h4>Zaid Season (March-June)</h4>
+                    <ul>
+                        <li>Grow watermelon, muskmelon, cucumber</li>
+                        <li>Focus on irrigation management</li>
+                        <li>Prepare for summer harvest</li>
+                        <li>Plan for next Kharif season</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-crop-form" id="addCropForm" style="display: none;">
+            <h2>Add Custom Crop to Calendar</h2>
+            <form id="cropForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cropName">Crop Name</label>
+                        <input type="text" id="cropName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cropMonth">Select Month</label>
+                        <select id="cropMonth" class="form-control" required>
+                            <option value="">Select Month</option>
+                            <option value="january">January</option>
+                            <option value="february">February</option>
+                            <option value="march">March</option>
+                            <option value="april">April</option>
+                            <option value="may">May</option>
+                            <option value="june">June</option>
+                            <option value="july">July</option>
+                            <option value="august">August</option>
+                            <option value="september">September</option>
+                            <option value="october">October</option>
+                            <option value="november">November</option>
+                            <option value="december">December</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cropActivity">Farming Activity</label>
+                    <select id="cropActivity" class="form-control" required>
+                        <option value="">Select Activity</option>
+                        <option value="sowing">Sowing Period</option>
+                        <option value="transplanting">Transplanting</option>
+                        <option value="flowering">Flowering Stage</option>
+                        <option value="fruiting">Fruiting Stage</option>
+                        <option value="harvest">Harvest Period</option>
+                        <option value="pruning">Pruning Time</option>
+                        <option value="fertilizing">Fertilizing Time</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cropNotes">Additional Notes</label>
+                    <textarea id="cropNotes" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Add to Calendar</button>
+                <button type="button" class="btn-secondary" onclick="hideAddCropForm()" style="margin-left: 1rem;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mock user data
+        document.getElementById('userWelcome').textContent = "Welcome, Farmer!";
+
+        function logout() {
+            alert("Logging out...");
+            // In a real application, this would redirect to login page
+        }
+
+        function printCalendar() {
+            alert("Printing crop calendar...");
+            // In a real application, this would open print dialog
+        }
+
+        function showAddCropForm() {
+            document.getElementById('addCropForm').style.display = 'block';
+        }
+
+        function hideAddCropForm() {
+            document.getElementById('addCropForm').style.display = 'none';
+            document.getElementById('cropForm').reset();
+        }
+
+        // Handle form submission
+        document.getElementById('cropForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Custom crop added to calendar!');
+            hideAddCropForm();
+        });
+
+        // Handle region selection change
+        document.getElementById('regionSelect').addEventListener('change', function() {
+            const region = this.value;
+            alert(`Loading crop calendar for ${this.options[this.selectedIndex].text}`);
+            // In a real application, this would fetch region-specific data
+        });
+    </script>
+</body>
+</html>

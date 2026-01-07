@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Advisor - Agriculture Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2d5016, #4a7c3f);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h2 {
+            color: white;
+            margin: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-links a.active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .advisor-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .advisor-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .advisor-header h1 {
+            color: #2d5016;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .advisor-header p {
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #4a7c3f;
+        }
+
+        .search-box button {
+            background: linear-gradient(135deg, #4a7c3f, #2d5016);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+        }
+
+        .suggested-questions {
+            margin-top: 2rem;
+        }
+
+        .suggested-questions h3 {
+            color: #2d5016;
+            margin-bottom: 1rem;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #4a7c3f;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .question-card:hover {
+            background: #e8f5e8;
+            transform: translateY(-3px);
+        }
+
+        .results-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .results-header h2 {
+            color: #2d5016;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4a7c3f;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .answer-content {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .answer-content h3 {
+            color: #2d5016;
+            margin: 1.5rem 0 0.5rem 0;
+        }
+
+        .answer-content p {
+            margin-bottom: 1rem;
+        }
+
+        .answer-content ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #d63031;
+            margin-top: 1rem;
+        }
+
+        .wiki-source {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .back-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .question-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .advisor-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="ai-advisor.html" class="active">AI Crop Advisor</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="advisor-container">
+        <!-- Header -->
+        <div class="advisor-header">
+            <h1>🤖 AI Crop Advisor</h1>
+            <p>Get expert advice on crops, seasons, and farming practices</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Ask about crops, seasons, or farming practices...">
+                <button onclick="searchCropInfo()">Search</button>
+            </div>
+            
+            <div class="suggested-questions">
+                <h3>💡 Sample Questions to Try:</h3>
+                <div class="question-grid">
+                    <div class="question-card" onclick="setQuestion('What is the best season to grow rice?')">
+                        <h4>🌾 Rice Growing Season</h4>
+                        <p>When is the best time to plant and harvest rice?</p>
+                    </div>
+                    <div class="question-card" onclick="setQuestion('Tomato cultivation season and requirements')">
+                        <h4>🍅 Tomato Farming</h4>
+                        <p>Learn about tomato growing seasons and soil needs</p>
+                    </div>
+                    <div class="question-card" onclick="setQuestion('Wheat rabi season details')">
+                        <h4>🌾 Wheat Rabi Season</h4>
+                        <p>Information about wheat cultivation in rabi season</p>
+                    </div>
+                    <div class="question-card" onclick="setQuestion('Monsoon season crops in India')">
+                        <h4>🌧️ Monsoon Crops</h4>
+                        <p>Which crops are best grown during monsoon season?</p>
+                    </div>
+                    <div class="question-card" onclick="setQuestion('Soil requirements for sugarcane')">
+                        <h4>🎋 Sugarcane Farming</h4>
+                        <p>What type of soil is best for sugarcane cultivation?</p>
+                    </div>
+                    <div class="question-card" onclick="setQuestion('Organic farming practices for vegetables')">
+                        <h4>🥬 Organic Farming</h4>
+                        <p>Best practices for organic vegetable cultivation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <p>Searching for crop information...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2 id="resultsTitle">Crop Information</h2>
+            </div>
+            <div class="answer-content" id="answerContent">
+                <!-- Results will be displayed here -->
+            </div>
+            <div class="wiki-source" id="wikiSource">
+                <!-- Wikipedia source info -->
+            </div>
+            <button class="back-button" onclick="clearResults()">Ask Another Question</button>
+        </div>
+    </div>
+
+    <script>
+        // Set question from sample cards
+        function setQuestion(question) {
+            document.getElementById('searchInput').value = question;
+            document.getElementById('searchInput').focus();
+        }
+
+        // Search for crop information
+        async function searchCropInfo() {
+            const searchInput = document.getElementById('searchInput');
+            const question = searchInput.value.trim();
+            
+            if (!question) {
+                alert('Please enter a question about crops or farming');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('active');
+            
+            try {
+                // First try our own knowledge base
+                const response = await fetch('/api/ai-crop-advice', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loadingIndicator').style.display = 'none';
+                
+                if (data.success) {
+                    displayResults(question, data.answer);
+                } else {
+                    // Fallback to Wikipedia API
+                    await searchWikipedia(question);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingIndicator').style.display = 'none';
+                displayError('Failed to fetch information. Please try again.');
+            }
+        }
+
+        // Search Wikipedia for crop information
+        async function searchWikipedia(query) {
+            try {
+                // Extract crop name from query
+                const cropNames = ['rice', 'wheat', 'tomato', 'sugarcane', 'maize', 'cotton', 'potato'];
+                let cropName = '';
+                
+                for (const crop of cropNames) {
+                    if (query.toLowerCase().includes(crop)) {
+                        cropName = crop;
+                        break;
+                    }
+                }
+                
+                if (!cropName) {
+                    cropName = query.split(' ')[0]; // Take first word as crop name
+                }
+
+                // Wikipedia API call
+                const wikiResponse = await fetch(
+                    `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cropName)}`
+                );
+
+                if (wikiResponse.ok) {
+                    const wikiData = await wikiResponse.json();
+                    displayWikipediaResults(query, wikiData);
+                } else {
+                    displayError('Information not found in Wikipedia. Try asking about specific crops like rice, wheat, or tomato.');
+                }
+                
+            } catch (error) {
+                console.error('Wikipedia error:', error);
+                displayError('Could not connect to Wikipedia. Using local knowledge base...');
+                // Fallback to local knowledge
+                displayLocalKnowledge(query);
+            }
+        }
+
+        // Display results from our API
+        function displayResults(question, answer) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const answerContent = document.getElementById('answerContent');
+            const wikiSource = document.getElementById('wikiSource');
+            
+            resultsTitle.textContent = `About: ${question}`;
+            answerContent.innerHTML = `
+                <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h3 style="color: #2d5016; margin-bottom: 0.5rem;">🤖 AI Crop Advisor Answer:</h3>
+                    <p style="white-space: pre-line;">${answer}</p>
+                </div>
+            `;
+            
+            wikiSource.innerHTML = `
+                <p><strong>Source:</strong> Agriculture Knowledge Base</p>
+                <p><em>For more detailed information, consult local agriculture experts.</em></p>
+            `;
+            
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Display Wikipedia results
+        function displayWikipediaResults(question, wikiData) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const answerContent = document.getElementById('answerContent');
+            const wikiSource = document.getElementById('wikiSource');
+            
+            resultsTitle.textContent = `About: ${question}`;
+            
+            let content = '';
+            if (wikiData.extract) {
+                content = `
+                    <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <h3 style="color: #2d5016; margin-bottom: 0.5rem;">📚 Wikipedia Summary:</h3>
+                        <p>${wikiData.extract}</p>
+                    </div>
+                `;
+                
+                // Add agriculture-specific information
+                content += generateAgricultureTips(question, wikiData.title);
+            } else {
+                content = '<p>No detailed information found. Try asking about specific crops.</p>';
+            }
+            
+            answerContent.innerHTML = content;
+            
+            wikiSource.innerHTML = `
+                <p><strong>Source:</strong> Wikipedia - ${wikiData.title}</p>
+                <p><a href="${wikiData.content_urls.desktop.page}" target="_blank" style="color: #4a7c3f;">Read more on Wikipedia</a></p>
+            `;
+            
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate agriculture-specific tips based on crop
+        function generateAgricultureTips(question, cropName) {
+            const tips = {
+                'rice': `
+                    <h3>🌾 Agriculture Tips for Rice:</h3>
+                    <ul>
+                        <li><strong>Best Season:</strong> Kharif (June-July to September-October)</li>
+                        <li><strong>Soil:</strong> Clayey loam with good water retention</li>
+                        <li><strong>Water:</strong> Requires standing water 5-7cm deep</li>
+                        <li><strong>Harvest:</strong> 90-120 days after sowing</li>
+                    </ul>
+                `,
+                'wheat': `
+                    <h3>🌾 Agriculture Tips for Wheat:</h3>
+                    <ul>
+                        <li><strong>Best Season:</strong> Rabi (October-November to March-April)</li>
+                        <li><strong>Soil:</strong> Well-drained loamy soil</li>
+                        <li><strong>Water:</strong> 4-6 irrigations required</li>
+                        <li><strong>Harvest:</strong> 120-150 days after sowing</li>
+                    </ul>
+                `,
+                'tomato': `
+                    <h3>🍅 Agriculture Tips for Tomato:</h3>
+                    <ul>
+                        <li><strong>Best Season:</strong> October-November & June-July</li>
+                        <li><strong>Soil:</strong> Well-drained sandy loam</li>
+                        <li><strong>Water:</strong> Drip irrigation recommended</li>
+                        <li><strong>Harvest:</strong> 75-90 days after transplanting</li>
+                    </ul>
+                `
+            };
+            
+            const lowerCrop = cropName.toLowerCase();
+            for (const [crop, tip] of Object.entries(tips)) {
+                if (lowerCrop.includes(crop)) {
+                    return tip;
+                }
+            }
+            
+            return '';
+        }
+
+        // Display local knowledge when Wikipedia fails
+        function displayLocalKnowledge(question) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const answerContent = document.getElementById('answerContent');
+            const wikiSource = document.getElementById('wikiSource');
+            
+            resultsTitle.textContent = `About: ${question}`;
+            
+            answerContent.innerHTML = `
+                <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px;">
+                    <h3 style="color: #2d5016; margin-bottom: 0.5rem;">🌱 Agriculture Knowledge:</h3>
+                    <p>Based on your question about "${question}", here's general farming advice:</p>
+                    <ul>
+                        <li>Check local weather conditions before planting</li>
+                        <li>Test your soil pH and nutrients</li>
+                        <li>Consult with local agriculture department for specific recommendations</li>
+                        <li>Consider crop rotation for better yield</li>
+                    </ul>
+                    <p><em>For specific crop information, try asking about rice, wheat, tomato, or other common crops.</em></p>
+                </div>
+            `;
+            
+            wikiSource.innerHTML = `<p><strong>Source:</strong> Local Agriculture Knowledge Base</p>`;
+            
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Display error message
+        function displayError(message) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const answerContent = document.getElementById('answerContent');
+            const wikiSource = document.getElementById('wikiSource');
+            
+            resultsTitle.textContent = 'Search Results';
+            answerContent.innerHTML = `<div class="error-message">${message}</div>`;
+            wikiSource.innerHTML = '';
+            
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Clear results and show search again
+        function clearResults() {
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInput').focus();
+        }
+
+        // Handle Enter key in search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchCropInfo();
+            }
+        });
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = 'login.html';
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Check authentication on page load
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/check-auth');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = 'login.html';
+                }
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize page
+        checkAuth();
+        document.getElementById('searchInput').focus();
+    </script>
+</body>
+</html>

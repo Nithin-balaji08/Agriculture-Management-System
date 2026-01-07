@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Resources - Agriculture Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 0 20px;
+        }
+
+        .resources-header {
+            background: linear-gradient(135deg, #fd7e14, #e9690e);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .resource-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .resource-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .resource-card h3 {
+            color: #2d5016;
+            margin-bottom: 1rem;
+        }
+
+        .resource-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .knowledge-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .article-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #fd7e14;
+        }
+
+        .tools-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tool-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tool-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head> 
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="crops.html">Crop Management</a>
+                <a href="weather.html">Weather</a>
+                <a href="market.html">Market Prices</a>
+                <a href="schemes.html">Govt Schemes</a>
+                <a href="resources.html" class="active">Resources</a>
+                <button onclick="logout()" class="btn-primary">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="resources-header">
+            <h1>📚 Farmer Resources</h1>
+            <p>Knowledge, tools, and support for successful farming</p>
+        </div>
+
+        <div class="resources-grid">
+            <div class="resource-card">
+                <div class="resource-icon">🧪</div>
+                <h3>Fertilizer Calculator</h3>
+                <p>Calculate the right amount of fertilizers for your crops based on soil type and area</p>
+                <a href="fertilizer.html" class="btn-primary">Use Calculator</a>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-icon">💰</div>
+                <h3>Expense Tracker</h3>
+                <p>Track your farming expenses and calculate profit margins</p>
+                <a href="expenses.html" class="btn-primary">Track Expenses</a>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-icon">🌱</div>
+                <h3>Crop Calendar</h3>
+                <p>Plan your farming activities with seasonal crop calendars</p>
+                 <button class="btn-primary" onclick="location.href='cropcalender.html'">View Calendar</button>
+            </div>
+
+           

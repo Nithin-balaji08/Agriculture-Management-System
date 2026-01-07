@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fertilizer Calculator - Agriculture Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2d5016, #3a6b1a);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo h2 {
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-links a.active {
+            background-color: #fd7e14;
+        }
+
+        .btn-primary {
+            background-color: #fd7e14;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: #e9690e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 0 20px;
+        }
+
+        .calculator-header {
+            background: linear-gradient(135deg, #fd7e14, #e9690e);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .calculator-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .calculator-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .calculator-results {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2d5016;
+        }
+
+        .form-group select, 
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #fd7e14;
+        }
+
+        .results-placeholder {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .fertilizer-result {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #fd7e14;
+        }
+
+        .fertilizer-result h4 {
+            color: #2d5016;
+            margin-bottom: 0.5rem;
+        }
+
+        .fertilizer-result p {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .fertilizer-result .amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fd7e14;
+        }
+
+        .info-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .info-section h3 {
+            color: #2d5016;
+            margin-bottom: 1rem;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .tip-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #2d5016;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+
+            </div>
+             <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="resources.html">Resources</a>
+                </div>  
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="calculator-header">
+            <h1>🧪 Fertilizer Calculator</h1>
+            <p>Calculate the right amount of fertilizers for your crops based on soil type and area</p>
+        </div>
+
+        <div class="calculator-content">
+            <div class="calculator-form">
+                <h3>Enter Your Farm Details</h3>
+                <form id="fertilizerForm">
+                    <div class="form-group">
+                        <label for="cropType">Crop Type</label>
+                        <select id="cropType" required>
+                            <option value="">Select Crop</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="rice">Rice</option>
+                            <option value="corn">Corn</option>
+                            <option value="soybean">Soybean</option>
+                            <option value="cotton">Cotton</option>
+                            <option value="sugarcane">Sugarcane</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="soilType">Soil Type</label>
+                        <select id="soilType" required>
+                            <option value="">Select Soil Type</option>
+                            <option value="sandy">Sandy</option>
+                            <option value="loamy">Loamy</option>
+                            <option value="clay">Clay</option>
+                            <option value="silty">Silty</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="area">Farm Area (in acres)</label>
+                        <input type="number" id="area" min="0.1" step="0.1" placeholder="Enter area in acres" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="soilTest">Soil Test Results (Optional)</label>
+                        <select id="soilTest">
+                            <option value="none">No soil test available</option>
+                            <option value="low">Low nutrient levels</option>
+                            <option value="medium">Medium nutrient levels</option>
+                            <option value="high">High nutrient levels</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%;">Calculate Fertilizer Requirements</button>
+                </form>
+            </div>
+
+            <div class="calculator-results">
+                <h3>Fertilizer Recommendations</h3>
+                <div id="resultsContainer">
+                    <div class="results-placeholder">
+                        <p>Enter your farm details and click "Calculate" to see fertilizer recommendations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>Fertilizer Application Tips</h3>
+            <p>Proper fertilizer application is crucial for maximizing crop yield while minimizing environmental impact. Follow these guidelines for best results:</p>
+            
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h4>Timing Matters</h4>
+                    <p>Apply fertilizers at the right growth stages of your crops for optimal nutrient uptake.</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Soil Testing</h4>
+                    <p>Regular soil testing helps determine exact nutrient requirements and prevents over-fertilization.</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Split Applications</h4>
+                    <p>Divide fertilizer applications throughout the growing season for better efficiency.</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Weather Considerations</h4>
+                    <p>Avoid applying fertilizers before heavy rain to prevent runoff and water pollution.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle form submission
+        document.getElementById('fertilizerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const cropType = document.getElementById('cropType').value;
+            const soilType = document.getElementById('soilType').value;
+            const area = parseFloat(document.getElementById('area').value);
+            const soilTest = document.getElementById('soilTest').value;
+            
+            // Validate inputs
+            if (!cropType || !soilType || !area) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Calculate fertilizer requirements (simplified calculation)
+            const fertilizerData = calculateFertilizer(cropType, soilType, area, soilTest);
+            
+            // Display results
+            displayResults(fertilizerData);
+        });
+        
+        function calculateFertilizer(cropType, soilType, area, soilTest) {
+            // Base fertilizer rates (kg per acre)
+            const baseRates = {
+                wheat: { nitrogen: 120, phosphorus: 60, potassium: 40 },
+                rice: { nitrogen: 100, phosphorus: 50, potassium: 50 },
+                corn: { nitrogen: 150, phosphorus: 70, potassium: 60 },
+                soybean: { nitrogen: 20, phosphorus: 60, potassium: 40 },
+                cotton: { nitrogen: 100, phosphorus: 50, potassium: 50 },
+                sugarcane: { nitrogen: 200, phosphorus: 80, potassium: 100 }
+            };
+            
+            // Soil type adjustments (multipliers)
+            const soilAdjustments = {
+                sandy: { nitrogen: 1.2, phosphorus: 1.1, potassium: 1.3 },
+                loamy: { nitrogen: 1.0, phosphorus: 1.0, potassium: 1.0 },
+                clay: { nitrogen: 0.9, phosphorus: 1.2, potassium: 0.8 },
+                silty: { nitrogen: 1.0, phosphorus: 1.1, potassium: 1.0 }
+            };
+            
+            // Soil test adjustments
+            const testAdjustments = {
+                none: { nitrogen: 1.0, phosphorus: 1.0, potassium: 1.0 },
+                low: { nitrogen: 1.2, phosphorus: 1.3, potassium: 1.2 },
+                medium: { nitrogen: 1.0, phosphorus: 1.0, potassium: 1.0 },
+                high: { nitrogen: 0.8, phosphorus: 0.7, potassium: 0.8 }
+            };
+            
+            // Get base rates for selected crop
+            const base = baseRates[cropType];
+            
+            // Apply adjustments
+            const soilAdj = soilAdjustments[soilType];
+            const testAdj = testAdjustments[soilTest];
+            
+            // Calculate final amounts
+            const nitrogen = Math.round(base.nitrogen * soilAdj.nitrogen * testAdj.nitrogen * area);
+            const phosphorus = Math.round(base.phosphorus * soilAdj.phosphorus * testAdj.phosphorus * area);
+            const potassium = Math.round(base.potassium * soilAdj.potassium * testAdj.potassium * area);
+            
+            return {
+                nitrogen,
+                phosphorus,
+                potassium,
+                area
+            };
+        }
+        
+        function displayResults(data) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            resultsContainer.innerHTML = `
+                <div class="fertilizer-result">
+                    <h4>Nitrogen (N)</h4>
+                    <p>Recommended amount for your ${data.area} acre farm:</p>
+                    <div class="amount">${data.nitrogen} kg</div>
+                    <p>Common sources: Urea, Ammonium Nitrate</p>
+                </div>
+                
+                <div class="fertilizer-result">
+                    <h4>Phosphorus (P₂O₅)</h4>
+                    <p>Recommended amount for your ${data.area} acre farm:</p>
+                    <div class="amount">${data.phosphorus} kg</div>
+                    <p>Common sources: DAP, SSP, Rock Phosphate</p>
+                </div>
+                
+                <div class="fertilizer-result">
+                    <h4>Potassium (K₂O)</h4>
+                    <p>Recommended amount for your ${data.area} acre farm:</p>
+                    <div class="amount">${data.potassium} kg</div>
+                    <p>Common sources: MOP, SOP</p>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: #e7f3ff; border-radius: 5px;">
+                    <p><strong>Note:</strong> These are general recommendations. For precise fertilizer application, consult with agricultural experts and consider conducting soil tests.</p>
+                </div>
+            `;
+        }
+        
+        // Placeholder functions for navigation
+        function logout() {
+            alert('Logging out...');
+            // In a real application, this would redirect to login page
+        }
+    </script>
+</body>
+</html>

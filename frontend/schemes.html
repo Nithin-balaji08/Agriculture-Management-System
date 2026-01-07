@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Schemes - Agriculture Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 0 20px;
+        }
+
+        .schemes-header {
+            background: linear-gradient(135deg, #6f42c1, #e83e8c);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .schemes-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scheme-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #6f42c1;
+        }
+
+        .scheme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .scheme-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d5016;
+        }
+
+        .scheme-category {
+            background: #e83e8c;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .scheme-details {
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .scheme-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-apply {
+            background: #28a745;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .eligibility-check {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .check-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="crops.html">Crop Management</a>
+                <a href="weather.html">Weather</a>
+                <a href="market.html">Market Prices</a>
+                <a href="schemes.html" class="active">Govt Schemes</a>
+                <a href="resources.html">Resources</a>
+                <span id="userWelcome" style="color: white; margin-right: 1rem;"></span>
+                <button onclick="logout()" class="btn-primary">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="schemes-header">
+            <h1>🏛️ Government Schemes</h1>
+            <p>Discover benefits and subsidies available for farmers</p>
+        </div>
+
+        <div class="eligibility-check">
+            <h3>🔍 Check Your Eligibility</h3>
+            <div class="check-form">
+                <div class="form-group">
+                    <label for="landSize">Land Size</label>
+                    <select id="landSize">
+                        <option value="small">Less than 2 acres</option>
+                        <option value="medium">2-5 acres</option>
+                        <option value="large">More than 5 acres</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cropType">Main Crop</label>
+                    <select id="cropType">
+                        <option value="cereal">Cereal Crops</option>
+                        <option value="vegetable">Vegetables</option>
+                        <option value="fruit">Fruits</option>
+                        <option value="pulses">Pulses</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="income">Annual Income</label>
+                    <select id="income">
+                        <option value="low">Less than ₹1 Lakh</option>
+                        <option value="medium">₹1-5 Lakhs</option>
+                        <option value="high">More than ₹5 Lakhs</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button onclick="checkEligibility()" class="btn-primary" style="margin-top: 1.8rem;">Check Eligibility</button>
+                </div>
+            </div>
+        </div>
+
+        <h2>Available Schemes</h2>
+        <div class="schemes-grid" id="schemesList">
+            <!-- Schemes will be loaded here -->
+        </div>
+
+        <div class="scheme-card">
+            <h3>📞 Need Help?</h3>
+            <p>Contact your local Krishi Vigyan Kendra (KVK) or Agriculture Department office for assistance with scheme applications.</p>
+            <div class="scheme-details">
+                <div class="detail-item">
+                    <span class="detail-label">Helpline Number:</span>
+                    <span>1800-180-1551</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span>
+                    <span>support-agri@gov.in</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/check-auth');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                loadSchemes();
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function loadSchemes() {
+            try {
+                const response = await fetch('/api/government-schemes');
+                const schemes = await response.json();
+                
+                const schemesHtml = schemes.map(scheme => `
+                    <div class="scheme-card">
+                        <div class="scheme-header">
+                            <div class="scheme-name">${scheme.name}</div>
+                            <div class="scheme-category">${scheme.category}</div>
+                        </div>
+                        <div class="scheme-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Eligibility:</span>
+                                <span>${scheme.eligibility}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Benefits:</span>
+                                <span>${scheme.benefit}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Deadline:</span>
+                                <span>${scheme.deadline}</span>
+                            </div>
+                        </div>
+                        <div class="scheme-actions">
+                            <a href="${scheme.link}" target="_blank" class="btn-apply">Apply Online</a>
+                            <button class="btn-info" onclick="showSchemeDetails('${scheme.name}')">More Info</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('schemesList').innerHTML = schemesHtml;
+            } catch (error) {
+                console.error('Error loading schemes:', error);
+            }
+        }
+
+        function checkEligibility() {
+            const landSize = document.getElementById('landSize').value;
+            const cropType = document.getElementById('cropType').value;
+            const income = document.getElementById('income').value;
+            
+            let eligibleSchemes = [];
+            
+            if (landSize === 'small' || income === 'low') {
+                eligibleSchemes.push('PM-KISAN', 'Soil Health Card');
+            }
+            if (cropType === 'cereal' || cropType === 'pulses') {
+                eligibleSchemes.push('Pradhan Mantri Fasal Bima Yojana');
+            }
+            if (landSize === 'medium' || landSize === 'large') {
+                eligibleSchemes.push('All schemes available');
+            }
+            
+            const uniqueSchemes = [...new Set(eligibleSchemes)];
+            alert(`Based on your details, you may be eligible for:\n\n${uniqueSchemes.join('\n')}`);
+        }
+
+        function showSchemeDetails(schemeName) {
+            alert(`More information about ${schemeName} will be displayed here.\n\nThis feature is under development.`);
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>

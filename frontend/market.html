@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Prices - Agriculture Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            padding: 0 20px;
+        }
+
+        .market-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .prices-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .price-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #28a745;
+        }
+
+        .price-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .crop-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d5016;
+        }
+
+        .price-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .trend-up {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .trend-down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .trend-stable {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .price-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .market-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .highlight-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .best-price {
+            border-left: 4px solid #28a745;
+        }
+
+        .price-drop {
+            border-left: 4px solid #dc3545;
+        }
+
+        .price-rise {
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>🌾 AgriManage</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="crops.html">Crop Management</a>
+                <a href="weather.html">Weather</a>
+                <a href="market.html" class="active">Market Prices</a>
+                <a href="schemes.html">Govt Schemes</a>
+                <a href="resources.html">Resources</a>
+                <span id="userWelcome" style="color: white; margin-right: 1rem;"></span>
+                <button onclick="logout()" class="btn-primary">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="market-header">
+            <h1>💰 Market Prices</h1>
+            <p>Real-time commodity prices and market trends</p>
+        </div>
+
+        <div class="filters">
+            <select class="filter-select" onchange="filterPrices()">
+                <option value="all">All Crops</option>
+                <option value="wheat">Wheat</option>
+                <option value="rice">Rice</option>
+                <option value="tomato">Tomato</option>
+                <option value="potato">Potato</option>
+            </select>
+            <select class="filter-select" onchange="filterPrices()">
+                <option value="all">All Markets</option>
+                <option value="local">Local Mandi</option>
+                <option value="nearby">Nearby Market</option>
+                <option value="city">City Market</option>
+            </select>
+            <select class="filter-select" onchange="filterPrices()">
+                <option value="all">All Trends</option>
+                <option value="up">Rising Prices</option>
+                <option value="down">Falling Prices</option>
+                <option value="stable">Stable Prices</option>
+            </select>
+        </div>
+
+        <div class="market-highlights">
+            <div class="highlight-card best-price">
+                <h3>🏆 Best Price Today</h3>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #28a745;">Wheat</div>
+                <div style="font-size: 1.2rem;">₹2,100/quintal</div>
+                <div style="color: #666;">at Local Mandi</div>
+            </div>
+            <div class="highlight-card price-rise">
+                <h3>📈 Biggest Gainer</h3>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ffc107;">Potato</div>
+                <div style="font-size: 1.2rem;">+3% today</div>
+                <div style="color: #666;">₹25/kg</div>
+            </div>
+            <div class="highlight-card price-drop">
+                <h3>📉 Biggest Loser</h3>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #dc3545;">Tomato</div>
+                <div style="font-size: 1.2rem;">-2% today</div>
+                <div style="color: #666;">₹40/kg</div>
+            </div>
+        </div>
+
+        <h2 style="margin: 2rem 0 1rem;">Current Market Prices</h2>
+        <div class="prices-grid" id="pricesList">
+            <!-- Prices will be loaded here -->
+        </div>
+
+        <div class="highlight-card">
+            <h3>💡 Selling Advice</h3>
+            <div class="price-details">
+                <div class="price-item">
+                    <span>Best Time to Sell Wheat:</span>
+                    <span>This Week (Prices rising)</span>
+                </div>
+                <div class="price-item">
+                    <span>Hold for Better Price:</span>
+                    <span>Tomato (Wait 2-3 days)</span>
+                </div>
+                <div class="price-item">
+                    <span>Immediate Selling:</span>
+                    <span>Potato (Peak prices)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/check-auth');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                loadMarketPrices();
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function loadMarketPrices() {
+            try {
+                const response = await fetch('/api/market-prices');
+                const prices = await response.json();
+                
+                const pricesHtml = prices.map(price => {
+                    const trendClass = `trend-${price.trend}`;
+                    const trendIcon = price.trend === 'up' ? '📈' : price.trend === 'down' ? '📉' : '➡️';
+                    
+                    return `
+                        <div class="price-card" data-crop="${price.crop.toLowerCase()}" data-market="${price.market.toLowerCase()}" data-trend="${price.trend}">
+                            <div class="price-header">
+                                <div class="crop-name">${price.crop}</div>
+                                <div class="price-trend ${trendClass}">
+                                    ${trendIcon} ${price.change}
+                                </div>
+                            </div>
+                            <div class="price-details">
+                                <div class="price-item">
+                                    <span>Current Price:</span>
+                                    <span style="font-weight: bold; font-size: 1.1rem;">${price.price}</span>
+                                </div>
+                                <div class="price-item">
+                                    <span>Market:</span>
+                                    <span>${price.market}</span>
+                                </div>
+                                <div class="price-item">
+                                    <span>Trend:</span>
+                                    <span>${price.trend === 'up' ? 'Rising' : price.trend === 'down' ? 'Falling' : 'Stable'}</span>
+                                </div>
+                                <div class="price-item">
+                                    <span>Advice:</span>
+                                    <span>${getTradingAdvice(price.crop, price.trend)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('pricesList').innerHTML = pricesHtml;
+            } catch (error) {
+                console.error('Error loading market prices:', error);
+            }
+        }
+
+        function getTradingAdvice(crop, trend) {
+            if (trend === 'up') return 'Good time to sell';
+            if (trend === 'down') return 'Hold for better prices';
+            return 'Stable - Monitor closely';
+        }
+
+        function filterPrices() {
+            const cropFilter = document.querySelector('select:nth-child(1)').value;
+            const marketFilter = document.querySelector('select:nth-child(2)').value;
+            const trendFilter = document.querySelector('select:nth-child(3)').value;
+            
+            const priceCards = document.querySelectorAll('.price-card');
+            
+            priceCards.forEach(card => {
+                const crop = card.getAttribute('data-crop');
+                const market = card.getAttribute('data-market');
+                const trend = card.getAttribute('data-trend');
+                
+                const showCrop = cropFilter === 'all' || crop.includes(cropFilter);
+                const showMarket = marketFilter === 'all' || market.includes(marketFilter);
+                const showTrend = trendFilter === 'all' || trend === trendFilter;
+                
+                card.style.display = (showCrop && showMarket && showTrend) ? 'block' : 'none';
+            });
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+
+        checkAuth();
+    </script>
+</body> 
+</html>
